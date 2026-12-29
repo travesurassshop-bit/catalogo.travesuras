@@ -611,7 +611,7 @@ const productos = [
         colores: ["leer descripcion"]
     },
     {
-        id: 37,
+        id: 56,
         nombre: "Body Splash Afrodisiaco C/ Glitter Sexitive",
         categoria: "body-splash",
         precio: 14000,
@@ -625,7 +625,7 @@ const productos = [
         id: 52,
         nombre: "Arnes De Piernas Regulable",
         categoria: "lenceria-femenina",
-        precio: 8500,
+        precio: 3300,
         imagenes: [
             "img/arnes-pierna-regulable.jpeg",
             "img/arnes-pierna-regulable1.jpeg"
@@ -636,7 +636,7 @@ const productos = [
         id: 53,
         nombre: "Arnes De Pecho Regulable blanco",
         categoria: "lenceria-femenina",
-        precio: 19000,
+        precio: 3300,
         imagenes: [
             "img/arnes-pecho-regulable.jpeg",
             "img/arnes-pecho-regulable1.jpeg",
@@ -648,7 +648,7 @@ const productos = [
         id: 54,
         nombre: "Conjunto Bunny",
         categoria: "lenceria-femenina",
-        precio: 25000,
+        precio: 3300,
         imagenes: [
             "img/conjunto-bunny.jpeg",
             "img/conjunto-bunny1.jpeg",
@@ -660,7 +660,7 @@ const productos = [
         id: 55,
         nombre: "Tanga Abierta Mariposa",
         categoria: "lenceria-femenina",
-        precio: 9500,
+        precio: 3300,
         imagenes: [
             "img/tanga-abierta-mariposa.jpeg",
             "img/tanga-abierta-mariposa1.jpeg",
@@ -674,6 +674,12 @@ let carrito = [];
 let productoModalActual = null;
 let indiceImagenModal = 0;
 let colorSeleccionadoActual = null;
+
+// Mensaje guía para la portada vacía
+function mostrarMensajeGuia() {
+    const contenedor = document.getElementById('grid-productos');
+    contenedor.innerHTML = '<p class="mensaje-guia">Elegí una categoría arriba para explorar el catálogo.</p>';
+}
 
 // Renderizar productos en pantalla
 function mostrarProductosEnPantalla(lista) {
@@ -689,9 +695,9 @@ function mostrarProductosEnPantalla(lista) {
         const imgPrincipal = prod.imagenes ? prod.imagenes[0] : prod.imagen;
         contenedor.innerHTML += `
             <div class="tarjeta-producto">
-                <img src="${imgPrincipal}" alt="${prod.nombre}">
+                <img src="${imgPrincipal}" alt="${prod.nombre}" onclick="abrirModalDetalle(${prod.id})">
                 <div class="info">
-                    <h3>${prod.nombre}</h3>
+                    <h3 onclick="abrirModalDetalle(${prod.id})">${prod.nombre}</h3>
                     <p class="desc">${prod.descripcion}</p>
                     <div class="precio-tarjeta">
                         <span class="precio">$${prod.precio.toLocaleString('es-AR')}</span>
@@ -699,7 +705,7 @@ function mostrarProductosEnPantalla(lista) {
                     </div>
                     <div class="acciones-tarjeta">
                         <button class="btn-ver" onclick="abrirModalDetalle(${prod.id})">VER</button>
-                        <button class="btn-agregar" onclick="agregarAlCarrito(${prod.id})">Agregar al Carrito</button>
+                        <button class="btn-agregar" onclick="agregarAlCarrito(${prod.id}, null, 1, this)">Agregar al Carrito</button>
                     </div>
                 </div>
             </div>
@@ -813,6 +819,11 @@ function filtrarPorTexto() {
     const bannerLenceria = document.getElementById('banner-lenceria');
     if (bannerLenceria) bannerLenceria.classList.add('oculto');
 
+    if (textoBuscado.trim() === '') {
+        mostrarMensajeGuia();
+        return;
+    }
+
     const filtrados = productos.filter(prod => {
         const enNombre = prod.nombre.toLowerCase().includes(textoBuscado);
         const enDesc = prod.descripcion.toLowerCase().includes(textoBuscado);
@@ -825,6 +836,16 @@ function filtrarPorTexto() {
 function filtrarCategoria(cat, elemento) {
     document.getElementById('input-buscar').value = '';
     document.querySelectorAll('.btn-cat, .dropdown-contenido .btn-cat').forEach(btn => btn.classList.remove('activo'));
+
+    // Abrir/cerrar o esconder automáticamente el menú desplegable
+    const dropdownLubricantes = document.querySelector('.dropdown-categoria');
+    if (dropdownLubricantes) {
+        if (elemento && elemento.classList.contains('btn-dropdown')) {
+            dropdownLubricantes.classList.toggle('abierto');
+        } else {
+            dropdownLubricantes.classList.remove('abierto');
+        }
+    }
     
     // Control de visibilidad del banner de Lencería
     const bannerLenceria = document.getElementById('banner-lenceria');
@@ -846,13 +867,11 @@ function filtrarCategoria(cat, elemento) {
 
     const subcategoriasLubricantes = [
         'lubricantes', 'saborizados', 'cremas-anales', 
-        'efecto-frio', 'efecto-calor', 'orgasmicos', 'efecto-retardante', 'aceites'
+        'efecto-frio', 'efecto-calor', 'orgasmicos', 'efecto-retardante', 'aceites', 'masajes'
     ];
 
     let filtrados;
-    if (cat === 'todos') {
-        filtrados = productos;
-    } else if (cat === 'lubricantes') {
+    if (cat === 'lubricantes') {
         filtrados = productos.filter(p => 
             Array.isArray(p.categoria)
                 ? p.categoria.some(c => subcategoriasLubricantes.includes(c))
@@ -870,7 +889,7 @@ function filtrarCategoria(cat, elemento) {
 }
 
 // CARRITO
-function agregarAlCarrito(id, colorElegido = null, cantidadSumar = 1) {
+function agregarAlCarrito(id, colorElegido = null, cantidadSumar = 1, btnElemento = null) {
     const prod = productos.find(p => p.id === id);
     const colorFinal = colorElegido || (prod.colores ? prod.colores[0] : null);
     
@@ -883,6 +902,17 @@ function agregarAlCarrito(id, colorElegido = null, cantidadSumar = 1) {
     }
 
     actualizarCarritoUI();
+
+    // Confirmación visual breve en el botón
+    if (btnElemento) {
+        const textoOriginal = btnElemento.innerText;
+        btnElemento.innerText = '✓ ¡Agregado!';
+        btnElemento.classList.add('agregado');
+        setTimeout(() => {
+            btnElemento.innerText = textoOriginal;
+            btnElemento.classList.remove('agregado');
+        }, 1000);
+    }
 }
 
 function cambiarCantidad(id, color, cambio) {
@@ -942,7 +972,7 @@ function toggleMenuCarrito() {
     document.getElementById('overlay-carrito').classList.toggle('activo');
 }
 
-// MODAL Y FORMULARIO DE ENVÍO
+// MODAL Y FORMULARIO DE ENVÍO SIMPLIFICADO
 function abrirModalEnvio() {
     if (carrito.length === 0) {
         alert("El carrito está vacío.");
@@ -962,19 +992,41 @@ function cerrarModalEnvioDirecto() {
     document.getElementById('modal-envio-overlay').classList.remove('activo');
 }
 
-// Ocultar / Mostrar Campos de Dirección según la entrega
+function seleccionarEntrega(btn) {
+    document.querySelectorAll('#opciones-entrega .btn-opcion').forEach(b => b.classList.remove('activo'));
+    btn.classList.add('activo');
+    document.getElementById('envio-tipo-entrega').value = btn.dataset.valor;
+    toggleSeccionDireccion();
+}
+
+function seleccionarPago(btn) {
+    document.querySelectorAll('#opciones-pago .btn-opcion').forEach(b => b.classList.remove('activo'));
+    btn.classList.add('activo');
+    document.getElementById('envio-pago').value = btn.dataset.valor;
+}
+
+// Ocultar / Mostrar Dirección según la entrega
 function toggleSeccionDireccion() {
     const tipoEntrega = document.getElementById('envio-tipo-entrega').value;
     const seccionDireccion = document.getElementById('seccion-direccion');
-    const inputsDireccion = seccionDireccion.querySelectorAll('input[required]');
+    const inputDireccion = document.getElementById('envio-direccion');
 
     if (tipoEntrega === 'Retiro en Local/Punto de Encuentro') {
         seccionDireccion.classList.add('oculto');
-        inputsDireccion.forEach(inp => inp.removeAttribute('required'));
+        inputDireccion.removeAttribute('required');
     } else {
         seccionDireccion.classList.remove('oculto');
-        inputsDireccion.forEach(inp => inp.setAttribute('required', 'true'));
+        inputDireccion.setAttribute('required', 'true');
     }
+}
+
+// Mostrar / Ocultar campo de nota opcional
+function toggleNotaEnvio() {
+    const inputNota = document.getElementById('envio-observaciones');
+    const btnNota = document.getElementById('btn-toggle-nota');
+    const estaOculto = inputNota.classList.toggle('oculto');
+    btnNota.innerText = estaOculto ? '+ Agregar horario o indicación (opcional)' : '− Ocultar indicación';
+    if (!estaOculto) inputNota.focus();
 }
 
 // Procesar Formulario y Enviar Pedido a WhatsApp
@@ -982,9 +1034,9 @@ function procesarEnvioWhatsApp(e) {
     e.preventDefault();
 
     const nombre = document.getElementById('envio-nombre').value.trim();
-    const telefono = document.getElementById('envio-telefono').value.trim();
     const tipoEntrega = document.getElementById('envio-tipo-entrega').value;
     const medioPago = document.getElementById('envio-pago').value;
+    const observaciones = document.getElementById('envio-observaciones').value.trim();
 
     let mensaje = `¡Hola! Quisiera realizar el siguiente pedido:\n\n`;
     mensaje += `🛒 *PRODUCTOS:*\n`;
@@ -1000,22 +1052,16 @@ function procesarEnvioWhatsApp(e) {
     mensaje += `\n💰 *Total (Contado):* $${total.toLocaleString('es-AR')}\n\n`;
     mensaje += `📋 *DATOS DEL PEDIDO:*\n`;
     mensaje += `• *Cliente:* ${nombre}\n`;
-    mensaje += `• *Teléfono:* ${telefono}\n`;
     mensaje += `• *Entrega:* ${tipoEntrega}\n`;
     mensaje += `• *Medio de Pago:* ${medioPago}\n`;
 
     if (tipoEntrega === 'Envío a Domicilio') {
-        const localidad = document.getElementById('envio-localidad').value.trim();
-        const barrio = document.getElementById('envio-barrio').value.trim();
-        const calle = document.getElementById('envio-calle').value.trim();
-        const piso = document.getElementById('envio-piso').value.trim();
-        const observaciones = document.getElementById('envio-observaciones').value.trim();
+        const direccion = document.getElementById('envio-direccion').value.trim();
+        mensaje += `• *Dirección:* ${direccion}\n`;
+    }
 
-        mensaje += `• *Dirección:* ${calle}${piso ? ', Piso/Depto: ' + piso : ''}\n`;
-        mensaje += `• *Barrio/Localidad:* ${barrio}, ${localidad}\n`;
-        if (observaciones) {
-            mensaje += `• *Notas:* ${observaciones}\n`;
-        }
+    if (observaciones) {
+        mensaje += `• *Notas:* ${observaciones}\n`;
     }
 
     mensaje += `\n_Solicito empaque 100% discreto._`;
@@ -1027,7 +1073,15 @@ function procesarEnvioWhatsApp(e) {
     window.open(url, '_blank');
 }
 
+// Cerrar el menú desplegable si se toca afuera
+document.addEventListener('click', (e) => {
+    const dropdown = document.querySelector('.dropdown-categoria');
+    if (dropdown && !dropdown.contains(e.target)) {
+        dropdown.classList.remove('abierto');
+    }
+});
+
 document.addEventListener('DOMContentLoaded', () => {
-    mostrarProductosEnPantalla(productos);
+    mostrarMensajeGuia();
     actualizarCarritoUI();
 });
