@@ -42,7 +42,6 @@
 
     <!-- Barra de Categorías -->
     <nav class="categorias">
-        <button class="btn-cat activo" onclick="filtrarCategoria('todos', this)">TODOS</button>
         <button class="btn-cat" onclick="filtrarCategoria('dildos', this)">DILDOS</button>
         <button class="btn-cat" onclick="filtrarCategoria('estimuladores-vibradores', this)">ESTIMULADORES Y VIBRADORES</button>
         <button class="btn-cat" onclick="filtrarCategoria('balas-huevos', this)">BALAS Y HUEVOS VIBRADORES</button>
@@ -125,77 +124,57 @@
         </div>
     </div>
 
-    <!-- MODAL FORMULARIO DE ENVÍO Y PAGO -->
+    <!-- MODAL FORMULARIO DE ENVÍO Y PAGO (SIMPLIFICADO) -->
     <div id="modal-envio-overlay" class="modal-overlay" onclick="cerrarModalEnvio(event)">
-        <div class="modal-contenido" style="max-height: 92vh; height: auto;">
+        <div class="modal-contenido modal-checkout">
             <button class="btn-cerrar-modal" onclick="cerrarModalEnvioDirecto()">&times;</button>
-            <div class="modal-body" style="padding: 20px 24px;">
-                <h2 style="font-size: 1.3rem; color: #111; margin-bottom: 4px; font-family: 'Playfair Display', serif;">Datos de Entrega y Pago</h2>
-                <p style="font-size: 0.85rem; color: var(--texto-secundario); margin-bottom: 12px; width: 100%;">Completá los datos para finalizar tu pedido por WhatsApp.</p>
+            <div class="modal-body" style="padding: 24px;">
+                <div style="width: 100%; margin-bottom: 6px;">
+                    <h2 style="font-size: 1.35rem; color: #111; margin-bottom: 4px; font-family: 'Playfair Display', serif;">Ya casi está tu pedido</h2>
+                    <p style="font-size: 0.85rem; color: var(--texto-secundario);">Empaque 100% discreto 🔒</p>
+                </div>
                 
                 <form id="form-checkout" class="form-envio-contenedor" onsubmit="procesarEnvioWhatsApp(event)">
-                    <div class="grid-inputs-doble">
-                        <div class="grupo-input">
-                            <label for="envio-nombre">Nombre y Apellido *</label>
-                            <input type="text" id="envio-nombre" class="input-envio" placeholder="Ej: Juan Pérez" required>
+                    <div class="grupo-input">
+                        <label>¿Cómo lo recibís?</label>
+                        <div class="grupo-opciones-btn" id="opciones-entrega">
+                            <button type="button" class="btn-opcion activo" data-valor="Envío a Domicilio" onclick="seleccionarEntrega(this)">🚚 Envío a domicilio</button>
+                            <button type="button" class="btn-opcion" data-valor="Retiro en Local/Punto de Encuentro" onclick="seleccionarEntrega(this)">📍 Retiro</button>
                         </div>
-                        <div class="grupo-input">
-                            <label for="envio-telefono">Teléfono / WhatsApp *</label>
-                            <input type="tel" id="envio-telefono" class="input-envio" placeholder="Ej: 3511234567" required>
-                        </div>
+                        <input type="hidden" id="envio-tipo-entrega" value="Envío a Domicilio">
                     </div>
 
-                    <div class="grid-inputs-doble">
-                        <div class="grupo-input">
-                            <label for="envio-tipo-entrega">Tipo de Entrega *</label>
-                            <select id="envio-tipo-entrega" class="input-envio" onchange="toggleSeccionDireccion()" required>
-                                <option value="Envío a Domicilio" selected>Envío a Domicilio</option>
-                                <option value="Retiro en Local/Punto de Encuentro">Retiro en Local / Punto de Encuentro</option>
-                            </select>
+                    <div class="grupo-input">
+                        <label>¿Cómo pagás?</label>
+                        <div class="grupo-opciones-btn" id="opciones-pago">
+                            <button type="button" class="btn-opcion activo" data-valor="Efectivo" onclick="seleccionarPago(this)">Efectivo</button>
+                            <button type="button" class="btn-opcion" data-valor="Transferencia" onclick="seleccionarPago(this)">Transferencia</button>
+                            <button type="button" class="btn-opcion" data-valor="Tarjeta" onclick="seleccionarPago(this)">Tarjeta</button>
                         </div>
-                        <div class="grupo-input">
-                            <label for="envio-pago">Medio de Pago *</label>
-                            <select id="envio-pago" class="input-envio" required>
-                                <option value="" disabled selected>Seleccionar medio...</option>
-                                <option value="Efectivo">Efectivo</option>
-                                <option value="Transferencia">Transferencia</option>
-                                <option value="Tarjeta">Tarjeta</option>
-                            </select>
-                        </div>
+                        <input type="hidden" id="envio-pago" value="Efectivo">
                     </div>
 
-                    <!-- Campos de Dirección (Se ocultan si selecciona Retiro) -->
+                    <div class="grupo-input">
+                        <label for="envio-nombre">Tu nombre</label>
+                        <input type="text" id="envio-nombre" class="input-envio" placeholder="Ej: Sofi" required>
+                    </div>
+
+                    <!-- Dirección unificada (se oculta si elige Retiro) -->
                     <div id="seccion-direccion" class="seccion-direccion-desplegable">
-                        <div class="grid-inputs-doble">
-                            <div class="grupo-input">
-                                <label for="envio-localidad">Ciudad / Localidad *</label>
-                                <input type="text" id="envio-localidad" class="input-envio" placeholder="Ej: Córdoba" required>
-                            </div>
-                            <div class="grupo-input">
-                                <label for="envio-barrio">Barrio *</label>
-                                <input type="text" id="envio-barrio" class="input-envio" placeholder="Ej: Nueva Córdoba" required>
-                            </div>
-                        </div>
-
-                        <div class="grid-inputs-doble">
-                            <div class="grupo-input" style="flex: 2;">
-                                <label for="envio-calle">Calle y Altura *</label>
-                                <input type="text" id="envio-calle" class="input-envio" placeholder="Ej: Av. Colón 123" required>
-                            </div>
-                            <div class="grupo-input" style="flex: 1;">
-                                <label for="envio-piso">Piso / Depto</label>
-                                <input type="text" id="envio-piso" class="input-envio" placeholder="Ej: 4B">
-                            </div>
-                        </div>
-
                         <div class="grupo-input">
-                            <label for="envio-observaciones">Observaciones / Indicaciones</label>
-                            <textarea id="envio-observaciones" class="input-envio" rows="2" placeholder="Ej: Timbre roto, entregar después de las 18 hs..."></textarea>
+                            <label for="envio-direccion">Dirección y barrio</label>
+                            <input type="text" id="envio-direccion" class="input-envio" placeholder="Ej: Av. Colón 123, 4B - Nva. Córdoba" required>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-enviar-pedido" style="margin-top: 10px;">
-                        Confirmar y Enviar a WhatsApp
+                    <!-- Nota opcional desplegable -->
+                    <div class="grupo-input">
+                        <button type="button" id="btn-toggle-nota" class="btn-link-nota" onclick="toggleNotaEnvio()">+ Agregar horario o indicación (opcional)</button>
+                        <input type="text" id="envio-observaciones" class="input-envio oculto" placeholder="Ej: Entregar después de las 18 hs, timbre roto...">
+                    </div>
+
+                    <button type="submit" class="btn-enviar-pedido" style="margin-top: 8px;">
+                        Enviar pedido por WhatsApp
                     </button>
                 </form>
             </div>
@@ -237,7 +216,7 @@
                 <span>Total:</span>
                 <span id="monto-total">$0</span>
             </div>
-            <button class="btn-enviar-pedido" onclick="abrirModalEnvio()">Aceptar compra y llenar datos</button>
+            <button class="btn-enviar-pedido" onclick="abrirModalEnvio()">Finalizar compra</button>
         </div>
     </aside>
 
