@@ -169,7 +169,7 @@ body {
     color: var(--primario-rojo);
 }
 
-.dropdown-categoria:hover .dropdown-contenido {
+.dropdown-categoria.abierto .dropdown-contenido {
     display: block;
 }
 
@@ -179,6 +179,14 @@ body {
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 20px;
     padding: 25px 5%;
+}
+
+.mensaje-guia {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: #888;
+    font-size: 0.95rem;
 }
 
 .tarjeta-producto {
@@ -200,6 +208,7 @@ body {
     width: 100%;
     height: 220px;
     object-fit: cover;
+    cursor: pointer;
 }
 
 .tarjeta-producto .info {
@@ -213,6 +222,7 @@ body {
     font-size: 1rem;
     margin-bottom: 8px;
     color: var(--texto-principal);
+    cursor: pointer;
 }
 
 .tarjeta-producto .desc {
@@ -277,6 +287,10 @@ body {
 
 .btn-agregar:hover {
     background-color: var(--primario-hover);
+}
+
+.btn-agregar.agregado {
+    background-color: #198754;
 }
 
 /* BOTONES FLOTANTES */
@@ -483,6 +497,11 @@ body {
     overflow-y: auto;
 }
 
+.modal-checkout {
+    max-width: 440px;
+    max-height: 92vh;
+}
+
 .btn-cerrar-modal {
     position: absolute;
     top: 10px;
@@ -626,31 +645,60 @@ body {
     outline: none;
 }
 
-/* FORMULARIO DE CHECKOUT Y ENVÍO */
+/* FORMULARIO DE CHECKOUT Y ENVÍO (SIMPLIFICADO) */
 .form-envio-contenedor {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
     width: 100%;
 }
 
 .grupo-input {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
 }
 
 .grupo-input label {
-    font-size: 0.8rem;
-    font-weight: 700;
+    font-size: 0.88rem;
+    font-weight: 600;
     color: var(--texto-principal);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+}
+
+.grupo-opciones-btn {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-opcion {
+    flex: 1;
+    min-width: 95px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--borde);
+    border-radius: 8px;
+    background-color: #f9f9f9;
+    color: var(--texto-principal);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.btn-opcion:hover {
+    border-color: var(--primario-rojo);
+}
+
+.btn-opcion.activo {
+    background-color: var(--primario-rojo);
+    border-color: var(--primario-rojo);
+    color: #fff;
 }
 
 .input-envio {
     width: 100%;
-    padding: 10px 14px;
+    padding: 11px 14px;
     border: 1px solid var(--borde);
     border-radius: 8px;
     font-size: 0.9rem;
@@ -666,13 +714,20 @@ body {
     box-shadow: 0 0 6px rgba(230, 0, 92, 0.2);
 }
 
-.grid-inputs-doble {
-    display: flex;
-    gap: 10px;
+.btn-link-nota {
+    background: none;
+    border: none;
+    color: var(--texto-secundario);
+    font-size: 0.83rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    padding: 2px 0;
+    width: fit-content;
 }
 
-.grid-inputs-doble .grupo-input {
-    flex: 1;
+.btn-link-nota:hover {
+    color: var(--primario-rojo);
 }
 
 .seccion-direccion-desplegable {
@@ -682,7 +737,7 @@ body {
     transition: all 0.3s ease;
 }
 
-.seccion-direccion-desplegable.oculto {
+.oculto {
     display: none;
 }
 
